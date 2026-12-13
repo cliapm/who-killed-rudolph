@@ -132,6 +132,8 @@ h1,h2,h3{font-family:var(--serif);line-height:1.1;margin:0}
 .blk li{margin:6px 0}
 .killer{background:var(--red);color:#fff;border-radius:6px;padding:16px 18px;margin-top:16px;font-weight:600}
 .killer h4{color:#fff;border-color:rgba(255,255,255,.4)}
+.blk.now{background:rgba(22,51,48,.09);border-left:4px solid var(--pine);padding:10px 14px;border-radius:0 6px 6px 0}
+.blk.now h4{border:0;padding:0}
 .rnd{border-left:4px solid var(--pine);padding:8px 12px;margin:10px 0;background:rgba(22,51,48,.07);border-radius:0 6px 6px 0}
 .rnd b{font-family:var(--type);font-weight:400;letter-spacing:.1em;font-size:12.5px;text-transform:uppercase;color:var(--pine);display:block}
 .rnd.locked{opacity:.55;font-style:italic}
@@ -341,22 +343,19 @@ function briefing(code){
  if(!c) return `<section class="section"><h2>Hmm.</h2><p>That code doesn’t match anyone at the ball. Check the link your host sent.</p><a class="btn" href="#/me">Try again</a></section>`;
  if(S.me!==code){S.me=code;save()}
  const p=c.private, L=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
- const rounds=[1,2,3].map(n=>S.round>=n?`<div class="rnd"><b>Round ${n}</b>${esc(p.rounds[n])}</div>`:`<div class="rnd locked"><b>Round ${n}</b>Unlocks when the host announces the Round ${n} password.</div>`).join("");
+ const now=Math.min(Math.max(S.round||1,1),3);
  return `<section class="section brief fade">
  <div class="veil hidden" id="veil">
   <div class="cover"><div class="conf">TOP SECRET</div><div style="font-family:var(--serif);font-size:28px;font-weight:900;font-style:italic">For ${esc(c.name)}’s eyes only</div><button class="btn" id="unveil">Tap to read my briefing</button><span class="muted" style="font-size:13px">Make sure nobody’s looking over your shoulder.</span></div>
   <div class="paper">
    <div class="stamp">CONFIDENTIAL</div>
    <div class="kicker">Your character</div><h2>${esc(c.name)}</h2><div class="role">${esc(c.role)}</div>
-   ${p.intro?`<p style="margin-top:12px;font-size:17px">${esc(p.intro)}</p>`:""}
-   ${c.dropin?`<div class="rnd" style="margin-top:14px"><b>Drop-in role</b>Join whenever you arrive and leave whenever you like. You’re not a suspect, so you can be completely honest. If rounds have already started, check the <a href="#/evidence">Evidence</a> page to catch up, then share your clues straight away.</div>`:""}
    ${c.killer?`<div class="killer"><div class="blk" style="margin:0"><h4>You are the murderer</h4>${esc(p.note)}</div></div>`:""}
+   <div class="blk"><h4>Who you are</h4><p>${esc(p.intro)}</p></div>
    <div class="blk"><h4>Your secret</h4><p>${esc(p.secret)}</p></div>
-   ${p.motive?`<div class="blk"><h4>Your motive</h4><p>${esc(p.motive)}</p></div>`:""}
-   ${p.how?`<div class="blk"><h4>What you actually did</h4><ol>${p.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div><div class="blk"><h4>Your cover story</h4><p>${esc(p.lie)}</p></div>`:""}
+   ${p.how?`<div class="blk"><h4>What you did</h4><p>You swapped Rudolph’s nose balm for a poisoned tin at the coat check, bribed Blitzen to switch off the cameras, then grabbed the tin and a page of his notebook and threw them out of the window in your purple scarf.</p><details><summary style="cursor:pointer;color:var(--red-d);font-size:14px">Full details, in case you get grilled</summary><ol>${p.how.map(x=>`<li>${esc(x)}</li>`).join("")}</ol></details></div><div class="blk"><h4>Your cover story</h4><p>${esc(p.lie)}</p></div>`:""}
    <div class="blk"><h4>${c.killer?"People you can blame":"What you know"}</h4>${L(p.knows)}</div>
-   <div class="blk"><h4>Round by round</h4>${rounds}</div>
-   <div class="blk"><h4>Your goals tonight</h4>${L(p.goals)}</div>
+   <div class="blk now"><h4>Right now · Round ${now}</h4><p>${esc(p.rounds[now])}</p>${now<3?`<p class="muted" style="color:var(--muted);font-size:13.5px;margin:0">When the host announces the next password, unlock it on the Evidence page and this will update.</p>`:""}</div>
   </div>
  </div>
  <div class="btns"><button class="btn ghost small" id="hidebtn">Hide briefing</button><a class="btn ghost small" href="#/evidence">Evidence</a><button class="btn ghost small" id="notme">Not ${esc(c.name)}?</button></div>
