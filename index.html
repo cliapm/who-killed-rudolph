@@ -538,7 +538,7 @@ function bind(){
  const qr=document.getElementById("qr");
  if(qr){const url=location.origin+location.pathname+"#/join";try{const q=qrcode(0,"M");q.addData(url);q.make();qr.innerHTML=q.createSvgTag({cellSize:6,margin:0,scalable:true});const sv=qr.querySelector("svg");sv.style.width="100%";sv.style.height="auto";sv.style.display="block"}catch(e){qr.style.display="none"}}
  if(location.hash.startsWith("#/lobby")&&S.host){const st=document.getElementById("lstat");
-  const es=sub(JOIN_T,S.since||"all",handleJoin);es.onopen=()=>{if(st)st.textContent="● Live"};es.onerror=()=>{if(st)st.textContent="Reconnecting…"}}
+  const es=sub(JOIN_T,Math.max(S.since||0,DATA.floor),handleJoin);es.onopen=()=>{if(st)st.textContent="● Live"};es.onerror=()=>{if(st)st.textContent="Reconnecting…"}}
  const fl=document.getElementById("freshlobby");if(fl)fl.onclick=()=>{if(confirm("Clear everyone who has joined so far? Do this once before the party, after testing.")){S.signups=[];S.vixenAt=0;S.since=Math.floor(Date.now()/1000);rebuildPlayers();saveHost();render();toast("Lobby cleared")}};
  document.querySelectorAll("[data-set]").forEach(b=>b.onclick=()=>{S.round=3;save();toast("All rounds unlocked here")});
  const rd=document.getElementById("resetdev");if(rd)rd.onclick=()=>{if(confirm("Reset everything on this device?")){Object.assign(S,{round:1,reveal:false,host:true,me:null,accuse:null,pending:null});save();toast("Reset");render()}};
